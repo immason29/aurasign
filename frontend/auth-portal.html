@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraSign Auth</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07070f;
+      --bg2: #0d0d1a;
+      --bg3: #12121f;
+      --border: rgba(139,92,246,0.18);
+      --border2: rgba(255,255,255,0.07);
+      --accent: #8b5cf6;
+      --accent2: #6366f1;
+      --accent3: #a78bfa;
+      --text: #e2e8f0;
+      --text2: #94a3b8;
+      --text3: #475569;
+      --success: #10b981;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+    body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 50vh; background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139,92,246,0.2) 0%, transparent 60%); pointer-events: none; }
+
+    .portal-wrap { width: 100%; max-width: 400px; position: relative; z-index: 1; }
+    .portal-brand { text-align: center; margin-bottom: 28px; }
+    .app-icon-large { width: 56px; height: 56px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: white; margin: 0 auto 14px; font-family: 'Syne', sans-serif; font-weight: 800; }
+    .portal-app-name { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .portal-powered { font-size: 0.78rem; color: var(--text3); }
+    .portal-powered a { color: var(--text2); text-decoration: none; }
+
+    .portal-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 18px; padding: 32px; box-shadow: 0 0 60px rgba(139,92,246,0.08); }
+    .portal-tabs { display: flex; background: var(--bg3); border-radius: 10px; padding: 4px; margin-bottom: 24px; gap: 4px; }
+    .portal-tab { flex: 1; text-align: center; padding: 9px; border-radius: 7px; cursor: pointer; font-size: 0.875rem; font-weight: 500; color: var(--text2); transition: all 0.15s; }
+    .portal-tab.active { background: var(--accent); color: white; }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.82rem; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+    input { width: 100%; background: var(--bg3); border: 1px solid var(--border2); border-radius: 9px; color: var(--text); padding: 11px 14px; font-size: 0.9rem; font-family: inherit; transition: border-color 0.15s, box-shadow 0.15s; outline: none; }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139,92,246,0.12); }
+    .btn-portal { width: 100%; padding: 12px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; border: none; border-radius: 9px; font-size: 0.9rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: opacity 0.15s; margin-top: 4px; }
+    .btn-portal:hover { opacity: 0.9; }
+    .btn-portal:disabled { opacity: 0.5; cursor: not-allowed; }
+    .alert { padding: 12px 14px; border-radius: 9px; font-size: 0.85rem; margin-bottom: 14px; }
+    .alert-error { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: #fca5a5; }
+    .alert-success { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); color: #6ee7b7; }
+    .portal-link { color: var(--accent3); text-decoration: none; font-size: 0.85rem; cursor: pointer; }
+    .portal-link:hover { text-decoration: underline; }
+    .portal-footer-link { text-align: center; margin-top: 14px; font-size: 0.85rem; color: var(--text2); }
+    .divider { text-align: center; color: var(--text3); font-size: 0.78rem; margin: 16px 0; position: relative; }
+    .divider::before, .divider::after { content: ''; position: absolute; top: 50%; width: 40%; height: 1px; background: var(--border2); }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+
+    /* Loading */
+    .loading-screen { text-align: center; padding: 40px; }
+    .loading-screen .spinner { display: inline-block; width: 28px; height: 28px; border: 3px solid rgba(139,92,246,0.2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Signup disabled notice */
+    .signup-disabled { text-align: center; padding: 24px 0; color: var(--text2); font-size: 0.9rem; }
+
+    /* Bottom branding */
+    .portal-bottom { text-align: center; margin-top: 24px; font-size: 0.75rem; color: var(--text3); }
+    .portal-bottom a { color: var(--accent3); text-decoration: none; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="portal-wrap">
+    <!-- Loading -->
+    <div id="loading-screen" class="portal-card">
+      <div class="loading-screen"><div class="spinner"></div><div style="margin-top:12px;color:var(--text2)">Loading...</div></div>
+    </div>
+
+    <!-- Error -->
+    <div id="error-screen" class="hidden">
+      <div class="portal-brand">
+        <div class="app-icon-large">✦</div>
+        <div class="portal-app-name">AuraSign</div>
+      </div>
+      <div class="portal-card" style="text-align:center;padding:32px">
+        <div style="font-size:2rem;margin-bottom:12px">🔍</div>
+        <div style="font-size:1.1rem;font-weight:700;margin-bottom:8px">App Not Found</div>
+        <div id="error-msg" style="color:var(--text2);font-size:0.875rem">This auth portal doesn't exist or has been suspended.</div>
+      </div>
+    </div>
+
+    <!-- Auth Portal -->
+    <div id="portal-main" class="hidden">
+      <div class="portal-brand">
+        <div class="app-icon-large" id="app-icon-el">?</div>
+        <div class="portal-app-name" id="app-name-el">App</div>
+        <div class="portal-powered">Secured by <a href="https://aurasign.xyz" target="_blank">AuraSign</a></div>
+      </div>
+
+      <div class="portal-card">
+        <!-- Login/Register tabs -->
+        <div class="portal-tabs" id="portal-tabs">
+          <div class="portal-tab active" onclick="portalTab('login')">Sign In</div>
+          <div class="portal-tab" id="signup-tab" onclick="portalTab('register')">Create Account</div>
+        </div>
+
+        <!-- Login -->
+        <div id="portal-login">
+          <div id="login-alert"></div>
+          <div class="form-group"><label>Email</label><input type="email" id="p-email" placeholder="you@email.com" autocomplete="email"></div>
+          <div class="form-group"><label>Password</label><input type="password" id="p-pass" placeholder="••••••••"></div>
+          <div style="text-align:right;margin-bottom:16px"><span class="portal-link" onclick="portalView('forgot')">Forgot password?</span></div>
+          <button class="btn-portal" id="login-btn" onclick="doPortalLogin()">Sign In</button>
+        </div>
+
+        <!-- Register -->
+        <div id="portal-register" class="hidden">
+          <div id="register-alert"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="form-group"><label>First Name</label><input type="text" id="p-first" placeholder="Alex"></div>
+            <div class="form-group"><label>Last Name</label><input type="text" id="p-last" placeholder="Chen"></div>
+          </div>
+          <div class="form-group"><label>Email</label><input type="email" id="p-reg-email" placeholder="you@email.com"></div>
+          <div class="form-group"><label>Password <span style="font-size:0.75rem;color:var(--text3)">(min 8 chars)</span></label>
+            <input type="password" id="p-reg-pass" placeholder="••••••••"></div>
+          <button class="btn-portal" id="register-btn" onclick="doPortalRegister()">Create Account</button>
+        </div>
+
+        <!-- Forgot Password -->
+        <div id="portal-forgot" class="hidden">
+          <div style="font-weight:700;font-size:1rem;margin-bottom:6px">Reset Password</div>
+          <div style="color:var(--text2);font-size:0.875rem;margin-bottom:16px">Enter your email to receive a reset link.</div>
+          <div id="forgot-alert"></div>
+          <div class="form-group"><label>Email</label><input type="email" id="p-forgot-email" placeholder="you@email.com"></div>
+          <button class="btn-portal" onclick="doPortalForgot()">Send Reset Link</button>
+          <div class="portal-footer-link"><span class="portal-link" onclick="portalView('login')">← Back to sign in</span></div>
+        </div>
+
+        <!-- Reset Password -->
+        <div id="portal-reset" class="hidden">
+          <div style="font-weight:700;font-size:1rem;margin-bottom:6px">Set New Password</div>
+          <div id="reset-alert"></div>
+          <div class="form-group"><label>New Password</label><input type="password" id="p-reset-pass" placeholder="••••••••"></div>
+          <button class="btn-portal" onclick="doPortalReset()">Reset Password</button>
+        </div>
+
+        <!-- Success state -->
+        <div id="portal-success" class="hidden" style="text-align:center;padding:12px 0">
+          <div style="font-size:2.5rem;margin-bottom:12px">✓</div>
+          <div style="font-size:1.1rem;font-weight:700;margin-bottom:8px" id="success-title">Signed In!</div>
+          <div style="color:var(--text2);font-size:0.875rem" id="success-msg">Redirecting you now...</div>
+        </div>
+      </div>
+
+      <div class="portal-bottom">Powered by <a href="https://aurasign.xyz" target="_blank">AuraSign</a> · Secure Authentication</div>
+    </div>
+  </div>
+
+<script>
+const API_BASE = 'https://aurasign.xyz/api/v1';
+let appData = null;
+let appApiKey = null; // Set via query param ?key= for hosted portals
+
+// Get slug from URL path
+// Supports both:
+//   auth.aurasign.xyz/ai-cfo       → first path segment
+//   aurasign.xyz/auth/ai-cfo       → /auth/<slug> pattern
+function getSlug() {
+  const path = window.location.pathname;
+  // Support both auth.aurasign.xyz/ai-cfo and aurasign.xyz/auth/ai-cfo
+  const matchSubdomain = path.match(/^\/([^\/\?]+)/);
+  const matchPath = path.match(/\/auth\/([^\/\?]+)/);
+  return matchPath ? matchPath[1] : (matchSubdomain ? matchSubdomain[1] : null);
+}
+
+function getParam(name) {
+  return new URLSearchParams(window.location.search).get(name);
+}
+
+async function loadPortal() {
+  const slug = getSlug();
+  if (!slug) {
+    showError('No app slug found in URL. Expected format: /auth/your-app-slug');
+    return;
+  }
+
+  // Try to load app info
+  try {
+    const resp = await fetch(`${API_BASE}/apps/by-slug/${slug}`);
+    const data = await resp.json();
+    if (!resp.ok || !data.success) {
+      showError(data.error?.message || 'App not found');
+      return;
+    }
+    appData = data.data.app;
+
+    // Check for reset token
+    const resetToken = getParam('token');
+    if (resetToken) {
+      showPortal();
+      portalView('reset');
+      return;
+    }
+
+    const verified = getParam('verified');
+    if (verified) {
+      showPortal();
+      document.getElementById('login-alert').innerHTML = '<div class="alert alert-success">Email verified! You can now sign in.</div>';
+    }
+
+    showPortal();
+    if (!appData.allow_public_signup) {
+      document.getElementById('signup-tab').style.opacity = '0.4';
+      document.getElementById('signup-tab').style.pointerEvents = 'none';
+      document.getElementById('signup-tab').title = 'Public signup is disabled for this app';
+    }
+  } catch (err) {
+    showError('Could not connect to AuraSign. Please try again later.');
+  }
+}
+
+function showPortal() {
+  document.getElementById('loading-screen').classList.add('hidden');
+  document.getElementById('portal-main').classList.remove('hidden');
+  document.getElementById('app-name-el').textContent = appData.name;
+  document.getElementById('app-icon-el').textContent = appData.name[0].toUpperCase();
+  if (appData.custom_branding?.icon) document.getElementById('app-icon-el').textContent = appData.custom_branding.icon;
+}
+
+function showError(msg) {
+  document.getElementById('loading-screen').classList.add('hidden');
+  document.getElementById('error-screen').classList.remove('hidden');
+  document.getElementById('error-msg').textContent = msg;
+}
+
+function portalTab(tab) {
+  document.querySelectorAll('.portal-tab').forEach((t, i) =>
+    t.classList.toggle('active', (i===0 && tab==='login') || (i===1 && tab==='register'))
+  );
+  ['login','register'].forEach(v => document.getElementById(`portal-${v}`).classList.toggle('hidden', v !== tab));
+}
+
+function portalView(view) {
+  ['login','register','forgot','reset','success'].forEach(v => {
+    const el = document.getElementById(`portal-${v}`);
+    if (el) el.classList.toggle('hidden', v !== view);
+  });
+  document.getElementById('portal-tabs').classList.toggle('hidden', view !== 'login' && view !== 'register');
+}
+
+function setAlert(id, msg, type='error') {
+  const el = document.getElementById(id);
+  if (!msg) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+}
+
+async function apiCall(method, path, body) {
+  const headers = { 'Content-Type': 'application/json' };
+  // For hosted portals, the API key is embedded server-side or passed via meta
+  const key = document.querySelector('meta[name="as-api-key"]')?.content || getParam('k');
+  if (key) headers['X-API-Key'] = key;
+
+  const resp = await fetch(`${API_BASE}${path}`, {
+    method, headers,
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await resp.json();
+  return { ok: resp.ok, data };
+}
+
+async function doPortalLogin() {
+  const email = document.getElementById('p-email').value.trim();
+  const pass = document.getElementById('p-pass').value;
+  if (!email || !pass) return setAlert('login-alert', 'Please fill in all fields');
+
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  const { ok, data } = await apiCall('POST', '/auth/login', { email, password: pass });
+  btn.disabled = false; btn.textContent = 'Sign In';
+
+  if (!ok) return setAlert('login-alert', data.error?.message || 'Login failed');
+
+  // Store tokens for the app
+  const tokens = { access_token: data.data.access_token, refresh_token: data.data.refresh_token };
+  localStorage.setItem(`as_app_${appData.id}`, JSON.stringify(tokens));
+
+  // Post message to parent if in iframe
+  if (window.parent !== window) {
+    window.parent.postMessage({ type: 'aurasign:login', user: data.data.user, tokens }, '*');
+  }
+
+  // Redirect to app's domain or show success
+  portalView('success');
+  document.getElementById('success-title').textContent = `Welcome back, ${data.data.user.first_name}!`;
+
+  const redirect = getParam('redirect') || appData.domain;
+  if (redirect) {
+    document.getElementById('success-msg').textContent = 'Redirecting...';
+    const url = new URL(redirect);
+    url.searchParams.set('token', data.data.access_token);
+    setTimeout(() => { window.location.href = url.toString(); }, 1000);
+  } else {
+    document.getElementById('success-msg').textContent = 'Authentication successful.';
+  }
+}
+
+async function doPortalRegister() {
+  const first = document.getElementById('p-first').value.trim();
+  const last = document.getElementById('p-last').value.trim();
+  const email = document.getElementById('p-reg-email').value.trim();
+  const pass = document.getElementById('p-reg-pass').value;
+  if (!first || !email || !pass) return setAlert('register-alert', 'Please fill all required fields');
+
+  const btn = document.getElementById('register-btn');
+  btn.disabled = true; btn.textContent = 'Creating...';
+  const { ok, data } = await apiCall('POST', '/auth/register', { first_name: first, last_name: last, email, password: pass });
+  btn.disabled = false; btn.textContent = 'Create Account';
+
+  if (!ok) return setAlert('register-alert', data.error?.message || 'Registration failed');
+  setAlert('register-alert', data.data.message || 'Account created!', 'success');
+}
+
+async function doPortalForgot() {
+  const email = document.getElementById('p-forgot-email').value.trim();
+  if (!email) return setAlert('forgot-alert', 'Enter your email');
+  const { ok, data } = await apiCall('POST', '/auth/forgot-password', { email });
+  if (ok) setAlert('forgot-alert', 'Reset link sent if account exists.', 'success');
+  else setAlert('forgot-alert', data.error?.message || 'Error');
+}
+
+async function doPortalReset() {
+  const token = getParam('token');
+  const pass = document.getElementById('p-reset-pass').value;
+  if (!pass) return setAlert('reset-alert', 'Enter your new password');
+  const { ok, data } = await apiCall('POST', '/auth/reset-password', { token, password: pass });
+  if (ok) {
+    setAlert('reset-alert', 'Password reset! Redirecting to login...', 'success');
+    setTimeout(() => { history.replaceState({}, '', window.location.pathname); portalView('login'); }, 1500);
+  } else setAlert('reset-alert', data.error?.message || 'Reset failed');
+}
+
+// Keyboard
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    if (!document.getElementById('portal-login').classList.contains('hidden')) doPortalLogin();
+    else if (!document.getElementById('portal-register').classList.contains('hidden')) doPortalRegister();
+  }
+});
+
+loadPortal();
+</script>
+</body>
+</html>

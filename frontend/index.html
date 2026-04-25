@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraSign — Developer Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07070f;
+      --bg2: #0d0d1a;
+      --bg3: #12121f;
+      --border: rgba(139,92,246,0.14);
+      --border2: rgba(255,255,255,0.06);
+      --accent: #8b5cf6;
+      --accent2: #6366f1;
+      --accent3: #a78bfa;
+      --text: #e2e8f0;
+      --text2: #94a3b8;
+      --text3: #475569;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { height: 100%; }
+    body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ── Auth Screens ── */
+    #auth-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(139,92,246,0.18) 0%, transparent 60%), var(--bg);
+      padding: 20px;
+    }
+    .auth-card {
+      background: var(--bg2); border: 1px solid var(--border); border-radius: 20px;
+      padding: 44px 40px; width: 100%; max-width: 420px;
+      box-shadow: 0 0 60px rgba(139,92,246,0.1), var(--shadow);
+    }
+    .auth-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; }
+    .auth-logo-icon {
+      width: 40px; height: 40px; background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 11px; display: flex; align-items: center; justify-content: center;
+      font-size: 20px; color: white;
+    }
+    .auth-logo-text { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; background: linear-gradient(90deg, var(--accent3), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .auth-title { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .auth-sub { color: var(--text2); font-size: 0.9rem; margin-bottom: 28px; }
+    .auth-tabs { display: flex; background: var(--bg3); border-radius: var(--radius-sm); padding: 4px; margin-bottom: 28px; gap: 4px; }
+    .auth-tab { flex: 1; text-align: center; padding: 8px; border-radius: 6px; cursor: pointer; font-size: 0.875rem; font-weight: 500; color: var(--text2); transition: all 0.15s; }
+    .auth-tab.active { background: var(--accent); color: white; }
+    .form-group { margin-bottom: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; font-size: 0.82rem; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%; background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius-sm);
+      color: var(--text); padding: 10px 14px; font-size: 0.9rem; font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139,92,246,0.12); }
+    textarea { resize: vertical; min-height: 80px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 18px; border-radius: var(--radius-sm); font-size: 0.875rem; font-weight: 600;
+      cursor: pointer; border: none; transition: all 0.15s; font-family: inherit; text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent3); }
+    .btn-danger { background: rgba(239,68,68,0.12); color: var(--danger); border: 1px solid rgba(239,68,68,0.2); }
+    .btn-danger:hover { background: rgba(239,68,68,0.2); }
+    .btn-success { background: rgba(16,185,129,0.12); color: var(--success); border: 1px solid rgba(16,185,129,0.2); }
+    .btn-full { width: 100%; }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+    .auth-link { color: var(--accent3); text-decoration: none; font-size: 0.85rem; }
+    .auth-link:hover { text-decoration: underline; }
+    .auth-footer { text-align: center; margin-top: 20px; color: var(--text2); font-size: 0.85rem; }
+
+    /* ── App Shell ── */
+    #app-shell { display: none; min-height: 100vh; }
+    .shell-wrap { display: flex; min-height: 100vh; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 240px; min-height: 100vh; background: var(--bg2); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 24px 20px; border-bottom: 1px solid var(--border); }
+    .sidebar-logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: white; flex-shrink: 0; }
+    .sidebar-logo-text { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800; background: linear-gradient(90deg, var(--accent3), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .sidebar-nav { flex: 1; padding: 16px 10px; }
+    .nav-section-label { font-size: 0.7rem; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; padding: 0 10px; margin: 16px 0 6px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--radius-sm);
+      cursor: pointer; color: var(--text2); font-size: 0.875rem; font-weight: 500; transition: all 0.12s;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover { background: rgba(139,92,246,0.08); color: var(--text); }
+    .nav-item.active { background: rgba(139,92,246,0.14); color: var(--accent3); }
+    .nav-item .nav-icon { width: 18px; text-align: center; font-size: 15px; }
+    .sidebar-user { padding: 16px; border-top: 1px solid var(--border); }
+    .user-info { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--bg3); border-radius: var(--radius-sm); cursor: pointer; }
+    .user-avatar { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: white; flex-shrink: 0; }
+    .user-name { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+    .user-role { font-size: 0.72rem; color: var(--text3); }
+
+    /* ── Main Content ── */
+    .main-content { flex: 1; min-width: 0; padding: 32px; max-width: 1100px; }
+    .page-header { margin-bottom: 28px; }
+    .page-title { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .page-sub { color: var(--text2); font-size: 0.9rem; }
+    .page-actions { display: flex; gap: 10px; margin-top: 16px; }
+
+    /* ── Stat Cards ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .stat-card {
+      background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; position: relative; overflow: hidden;
+    }
+    .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+    .stat-label { font-size: 0.78rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; margin-bottom: 8px; }
+    .stat-value { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 700; color: var(--text); }
+    .stat-sub { font-size: 0.78rem; color: var(--text2); margin-top: 4px; }
+
+    /* ── Cards ── */
+    .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .card-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--text); }
+    .card-actions { display: flex; gap: 8px; }
+
+    /* ── App Grid ── */
+    .apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .app-card {
+      background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; cursor: pointer; transition: all 0.2s; position: relative;
+    }
+    .app-card:hover { border-color: var(--accent); box-shadow: 0 0 20px rgba(139,92,246,0.1); transform: translateY(-2px); }
+    .app-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+    .app-icon { width: 44px; height: 44px; background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(99,102,241,0.2)); border: 1px solid var(--border); border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .app-plan-badge { font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .plan-starter { background: rgba(71,85,105,0.3); color: var(--text3); border: 1px solid rgba(71,85,105,0.3); }
+    .plan-pro { background: rgba(139,92,246,0.15); color: var(--accent3); border: 1px solid rgba(139,92,246,0.3); }
+    .plan-enterprise { background: rgba(245,158,11,0.1); color: var(--warning); border: 1px solid rgba(245,158,11,0.2); }
+    .app-name { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .app-slug { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text3); margin-bottom: 10px; }
+    .app-desc { font-size: 0.83rem; color: var(--text2); margin-bottom: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .app-stats { display: flex; gap: 16px; padding-top: 14px; border-top: 1px solid var(--border2); }
+    .app-stat { font-size: 0.78rem; color: var(--text3); }
+    .app-stat strong { color: var(--text); display: block; font-size: 0.9rem; }
+    .app-status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+    .status-active { background: var(--success); }
+    .status-suspended { background: var(--danger); }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; padding: 10px 14px; font-size: 0.75rem; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border2); }
+    td { padding: 12px 14px; font-size: 0.875rem; color: var(--text); border-bottom: 1px solid var(--border2); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(139,92,246,0.03); }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+
+    /* ── Badges ── */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+    .badge-success { background: rgba(16,185,129,0.1); color: var(--success); border: 1px solid rgba(16,185,129,0.2); }
+    .badge-danger { background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid rgba(239,68,68,0.2); }
+    .badge-warning { background: rgba(245,158,11,0.1); color: var(--warning); border: 1px solid rgba(245,158,11,0.2); }
+    .badge-neutral { background: rgba(71,85,105,0.2); color: var(--text2); border: 1px solid rgba(71,85,105,0.2); }
+
+    /* ── Modal ── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
+    .modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 32px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 0 60px rgba(139,92,246,0.15); }
+    .modal-lg { max-width: 680px; }
+    .modal-title { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .modal-sub { color: var(--text2); font-size: 0.875rem; margin-bottom: 24px; }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border2); }
+    .hidden { display: none !important; }
+
+    /* ── Notifications ── */
+    #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
+    .toast { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 18px; font-size: 0.875rem; color: var(--text); box-shadow: var(--shadow); animation: slideIn 0.2s ease; display: flex; align-items: center; gap: 8px; min-width: 280px; }
+    .toast-success { border-left: 3px solid var(--success); }
+    .toast-error { border-left: 3px solid var(--danger); }
+    .toast-info { border-left: 3px solid var(--accent); }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    /* ── Alert Box ── */
+    .alert { padding: 14px 16px; border-radius: var(--radius-sm); font-size: 0.875rem; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px; }
+    .alert-error { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: #fca5a5; }
+    .alert-success { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); color: #6ee7b7; }
+    .alert-info { background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.2); color: var(--accent3); }
+    .alert-warning { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); color: #fcd34d; }
+
+    /* ── Code Block ── */
+    .code-block { background: #0a0a14; border: 1px solid var(--border2); border-radius: var(--radius-sm); padding: 14px 16px; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: #a78bfa; position: relative; overflow-x: auto; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg3); border: 1px solid var(--border2); border-radius: 6px; padding: 4px 8px; font-size: 0.72rem; color: var(--text2); cursor: pointer; }
+    .copy-btn:hover { color: var(--text); }
+
+    /* ── Key reveal ── */
+    .key-reveal { background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.2); border-radius: var(--radius); padding: 16px; margin: 16px 0; }
+    .key-reveal-label { font-size: 0.75rem; color: var(--success); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .key-value { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: #6ee7b7; word-break: break-all; }
+
+    /* ── Settings ── */
+    .settings-section { margin-bottom: 28px; }
+    .settings-label { font-size: 0.78rem; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border2); }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border2); }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-info { flex: 1; }
+    .toggle-title { font-size: 0.875rem; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+    .toggle-desc { font-size: 0.78rem; color: var(--text2); }
+    .toggle { position: relative; width: 40px; height: 22px; flex-shrink: 0; margin-left: 16px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; cursor: pointer; inset: 0; background: var(--bg3); border: 1px solid var(--border2); border-radius: 22px; transition: 0.2s; }
+    .toggle-slider:before { content: ''; position: absolute; height: 16px; width: 16px; left: 2px; bottom: 2px; background: var(--text3); border-radius: 50%; transition: 0.2s; }
+    .toggle input:checked + .toggle-slider { background: rgba(139,92,246,0.3); border-color: var(--accent); }
+    .toggle input:checked + .toggle-slider:before { transform: translateX(18px); background: var(--accent3); }
+
+    /* ── Auth Portal ── */
+    .portal-info { display: flex; align-items: center; gap: 8px; background: rgba(139,92,246,0.06); border: 1px solid rgba(139,92,246,0.15); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 16px; font-size: 0.83rem; color: var(--text2); }
+    .portal-url { font-family: 'JetBrains Mono', monospace; color: var(--accent3); }
+
+    /* ── Empty State ── */
+    .empty-state { text-align: center; padding: 60px 24px; color: var(--text2); }
+    .empty-icon { font-size: 2.5rem; margin-bottom: 14px; }
+    .empty-title { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .empty-desc { font-size: 0.875rem; max-width: 360px; margin: 0 auto 20px; }
+
+    /* ── Loading ── */
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(139,92,246,0.3); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-center { display: flex; align-items: center; justify-content: center; padding: 60px; }
+
+    /* ── Pages ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── Tabs ── */
+    .tab-bar { display: flex; gap: 2px; border-bottom: 1px solid var(--border2); margin-bottom: 24px; }
+    .tab { padding: 10px 16px; font-size: 0.875rem; font-weight: 500; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent3); border-bottom-color: var(--accent); }
+
+    /* ── Plan display ── */
+    .plan-card { background: linear-gradient(135deg, rgba(139,92,246,0.08), rgba(99,102,241,0.08)); border: 1px solid rgba(139,92,246,0.25); border-radius: var(--radius); padding: 20px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .plan-info .plan-name { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--accent3); }
+    .plan-info .plan-desc { font-size: 0.83rem; color: var(--text2); margin-top: 4px; }
+
+    /* ── Admin super badge ── */
+    .super-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.7rem; background: linear-gradient(90deg, rgba(245,158,11,0.15), rgba(239,68,68,0.1)); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); padding: 2px 8px; border-radius: 20px; font-weight: 700; margin-left: 6px; }
+
+    /* ── Search input ── */
+    .search-input { position: relative; }
+    .search-input input { padding-left: 36px; }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); pointer-events: none; }
+
+    /* ── Confirm dialog ── */
+    .confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .confirm-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 28px; width: 100%; max-width: 380px; box-shadow: 0 0 40px rgba(139,92,246,0.15); }
+    .confirm-title { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+    .confirm-msg { font-size: 0.875rem; color: var(--text2); margin-bottom: 20px; line-height: 1.6; }
+    .confirm-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 200px; }
+      .main-content { padding: 20px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .sidebar { display: none; }
+      .main-content { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- Auth Screen -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">✦</div>
+      <div class="auth-logo-text">AuraSign</div>
+    </div>
+
+    <!-- Auth Tabs -->
+    <div class="auth-tabs" id="auth-tabs">
+      <div class="auth-tab active" onclick="switchAuthTab('login')">Sign In</div>
+      <div class="auth-tab" onclick="switchAuthTab('register')">Create Account</div>
+    </div>
+
+    <!-- Login Form -->
+    <div id="login-form">
+      <div id="login-alert"></div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="login-email" placeholder="you@company.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <div style="text-align:right;margin-bottom:20px">
+        <a class="auth-link" href="#" onclick="showForgotPassword()">Forgot password?</a>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()" id="login-btn">Sign In</button>
+    </div>
+
+    <!-- Register Form -->
+    <div id="register-form" class="hidden">
+      <div id="register-alert"></div>
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" id="reg-first" placeholder="Alex"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" id="reg-last" placeholder="Chen"></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="you@company.com"></div>
+      <div class="form-group"><label>Password <span style="color:var(--text3);font-size:0.75rem">(min 8 chars, 1 uppercase, 1 number)</span></label>
+        <input type="password" id="reg-pass" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doRegister()" id="reg-btn" style="margin-top:4px">Create Account</button>
+    </div>
+
+    <!-- Forgot Password -->
+    <div id="forgot-form" class="hidden">
+      <div class="auth-title">Reset Password</div>
+      <div class="auth-sub">Enter your email and we'll send a reset link.</div>
+      <div id="forgot-alert"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="forgot-email" placeholder="you@company.com"></div>
+      <button class="btn btn-primary btn-full" onclick="doForgot()">Send Reset Link</button>
+      <div class="auth-footer"><a class="auth-link" href="#" onclick="showAuthTabs()">← Back to sign in</a></div>
+    </div>
+
+    <!-- Reset Password -->
+    <div id="reset-form" class="hidden">
+      <div class="auth-title">Set New Password</div>
+      <div class="auth-sub">Enter your new password below.</div>
+      <div id="reset-alert"></div>
+      <div class="form-group"><label>New Password</label><input type="password" id="reset-pass" placeholder="••••••••"></div>
+      <button class="btn btn-primary btn-full" onclick="doReset()">Reset Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- App Shell -->
+<div id="app-shell">
+  <div class="shell-wrap">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">✦</div>
+        <div class="sidebar-logo-text">AuraSign</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Platform</div>
+        <div class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">
+          <span class="nav-icon">⬡</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="showPage('apps')" data-page="apps">
+          <span class="nav-icon">◈</span> Apps
+        </div>
+        <div class="nav-item" onclick="showPage('keys')" data-page="keys">
+          <span class="nav-icon">⬡</span> API Keys
+        </div>
+        <div class="nav-section-label">Management</div>
+        <div class="nav-item" onclick="showPage('audit')" data-page="audit">
+          <span class="nav-icon">◉</span> Audit Log
+        </div>
+        <div class="nav-item" onclick="showPage('settings')" data-page="settings">
+          <span class="nav-icon">◎</span> Settings
+        </div>
+        <div id="admin-nav" class="hidden">
+          <div class="nav-section-label">Super Admin</div>
+          <div class="nav-item" onclick="showPage('admin-overview')" data-page="admin-overview">
+            <span class="nav-icon">✦</span> Overview
+          </div>
+          <div class="nav-item" onclick="showPage('admin-apps')" data-page="admin-apps">
+            <span class="nav-icon">◈</span> All Apps
+          </div>
+          <div class="nav-item" onclick="showPage('admin-users')" data-page="admin-users">
+            <span class="nav-icon">◉</span> All Users
+          </div>
+          <div class="nav-item" onclick="showPage('admin-plans')" data-page="admin-plans">
+            <span class="nav-icon">⬡</span> Plan Grants
+          </div>
+          <div class="nav-item" onclick="showPage('admin-audit')" data-page="admin-audit">
+            <span class="nav-icon">◎</span> Full Audit
+          </div>
+        </div>
+      </nav>
+      <div class="sidebar-user">
+        <div class="user-info" onclick="showPage('settings')">
+          <div class="user-avatar" id="user-avatar-init">?</div>
+          <div>
+            <div class="user-name" id="sidebar-user-name">Loading...</div>
+            <div class="user-role" id="sidebar-user-role">developer</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-full btn-sm" style="margin-top:8px" onclick="doLogout()">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main-content">
+
+      <!-- Dashboard -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div class="page-title">Dashboard</div>
+          <div class="page-sub">Welcome back to AuraSign</div>
+        </div>
+        <div class="stats-grid" id="dash-stats">
+          <div class="stat-card"><div class="stat-label">Total Apps</div><div class="stat-value" id="ds-apps">—</div><div class="stat-sub">Registered applications</div></div>
+          <div class="stat-card"><div class="stat-label">App Users</div><div class="stat-value" id="ds-users">—</div><div class="stat-sub">Across all apps</div></div>
+          <div class="stat-card"><div class="stat-label">API Keys</div><div class="stat-value" id="ds-keys">—</div><div class="stat-sub">Active keys</div></div>
+          <div class="stat-card"><div class="stat-label">Auth Events</div><div class="stat-value" id="ds-events">—</div><div class="stat-sub">Last 24 hours</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Recent Apps</div>
+            <button class="btn btn-primary btn-sm" onclick="openCreateApp()">+ New App</button>
+          </div>
+          <div id="dash-recent-apps"><div class="loading-center"><div class="spinner"></div></div></div>
+        </div>
+      </div>
+
+      <!-- Apps List -->
+      <div class="page" id="page-apps">
+        <div class="page-header">
+          <div class="page-title">Applications</div>
+          <div class="page-sub">Manage your registered apps and their authentication settings</div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="openCreateApp()">+ New App</button>
+          </div>
+        </div>
+        <div id="apps-grid" class="apps-grid"></div>
+      </div>
+
+      <!-- App Detail -->
+      <div class="page" id="page-app-detail">
+        <div style="margin-bottom:16px">
+          <button class="btn btn-secondary btn-sm" onclick="showPage('apps')">← Back to Apps</button>
+        </div>
+        <div id="app-detail-content"></div>
+      </div>
+
+      <!-- API Keys -->
+      <div class="page" id="page-keys">
+        <div class="page-header">
+          <div class="page-title">API Keys</div>
+          <div class="page-sub">Manage API keys for your applications</div>
+          <div class="page-actions">
+            <button class="btn btn-primary" onclick="openCreateKey()">+ Generate Key</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="keys-table">
+              <thead><tr><th>Name</th><th>App</th><th>Type</th><th>Preview</th><th>Scopes</th><th>Last Used</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="keys-tbody"><tr><td colspan="8"><div class="loading-center"><div class="spinner"></div></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit Log -->
+      <div class="page" id="page-audit">
+        <div class="page-header">
+          <div class="page-title">Audit Log</div>
+          <div class="page-sub">Auth events across your applications</div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table><thead><tr><th>Event</th><th>App</th><th>IP</th><th>Status</th><th>Time</th></tr></thead>
+              <tbody id="audit-tbody"><tr><td colspan="5"><div class="loading-center"><div class="spinner"></div></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="page" id="page-settings">
+        <div class="page-header"><div class="page-title">Account Settings</div></div>
+        <div class="card" style="max-width:520px">
+          <div class="settings-section">
+            <div class="settings-label">Profile</div>
+            <div class="form-row">
+              <div class="form-group"><label>First Name</label><input type="text" id="set-first"></div>
+              <div class="form-group"><label>Last Name</label><input type="text" id="set-last"></div>
+            </div>
+            <div class="form-group"><label>Email</label><input type="email" id="set-email" disabled></div>
+            <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+          </div>
+          <div class="settings-section">
+            <div class="settings-label">Change Password</div>
+            <div class="form-group"><label>Current Password</label><input type="password" id="set-cur-pass" placeholder="••••••••"></div>
+            <div class="form-group"><label>New Password</label><input type="password" id="set-new-pass" placeholder="••••••••"></div>
+            <button class="btn btn-secondary" onclick="changePassword()">Update Password</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Super Admin: Overview -->
+      <div class="page" id="page-admin-overview">
+        <div class="page-header"><div class="page-title">Platform Overview <span class="super-badge">✦ Super Admin</span></div></div>
+        <div class="stats-grid" id="admin-stats-grid">
+          <div class="stat-card"><div class="stat-label">Platform Users</div><div class="stat-value" id="as-platform">—</div></div>
+          <div class="stat-card"><div class="stat-label">Total Apps</div><div class="stat-value" id="as-apps">—</div></div>
+          <div class="stat-card"><div class="stat-label">App Users</div><div class="stat-value" id="as-appusers">—</div></div>
+          <div class="stat-card"><div class="stat-label">Active Keys</div><div class="stat-value" id="as-keys">—</div></div>
+          <div class="stat-card"><div class="stat-label">Events (24h)</div><div class="stat-value" id="as-events24">—</div></div>
+          <div class="stat-card"><div class="stat-label">Pro Apps</div><div class="stat-value" id="as-pro">—</div></div>
+        </div>
+      </div>
+
+      <!-- Super Admin: All Apps -->
+      <div class="page" id="page-admin-apps">
+        <div class="page-header"><div class="page-title">All Apps <span class="super-badge">✦ Super Admin</span></div></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table><thead><tr><th>App</th><th>Owner</th><th>Plan</th><th>Users</th><th>Events</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="admin-apps-tbody"></tbody></table></div></div>
+      </div>
+
+      <!-- Super Admin: All Users -->
+      <div class="page" id="page-admin-users">
+        <div class="page-header"><div class="page-title">Platform Users <span class="super-badge">✦ Super Admin</span></div></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table><thead><tr><th>User</th><th>Role</th><th>Apps</th><th>Verified</th><th>Joined</th></tr></thead>
+              <tbody id="admin-users-tbody"></tbody></table></div></div>
+      </div>
+
+      <!-- Super Admin: Plan Grants -->
+      <div class="page" id="page-admin-plans">
+        <div class="page-header">
+          <div class="page-title">Plan Grants <span class="super-badge">✦ Super Admin</span></div>
+          <div class="page-sub">Grant Pro or Enterprise plans to app owners</div>
+          <div class="page-actions"><button class="btn btn-primary" onclick="openGrantPlan()">+ Grant Plan</button></div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table><thead><tr><th>App</th><th>Plan</th><th>Granted By</th><th>Note</th><th>Date</th><th>Actions</th></tr></thead>
+              <tbody id="plan-grants-tbody"></tbody></table></div></div>
+      </div>
+
+      <!-- Super Admin: Full Audit -->
+      <div class="page" id="page-admin-audit">
+        <div class="page-header"><div class="page-title">Full Audit Log <span class="super-badge">✦ Super Admin</span></div></div>
+        <div class="card">
+          <div class="table-wrap">
+            <table><thead><tr><th>Event</th><th>App</th><th>User</th><th>IP</th><th>Status</th><th>Time</th></tr></thead>
+              <tbody id="admin-audit-tbody"></tbody></table></div></div>
+      </div>
+
+    </div><!-- /main-content -->
+  </div><!-- /shell-wrap -->
+</div><!-- /app-shell -->
+
+<!-- ═══════════ MODALS ═══════════ -->
+
+<!-- Create App Modal -->
+<div class="modal-overlay hidden" id="create-app-modal">
+  <div class="modal modal-lg">
+    <div class="modal-title">Create New App</div>
+    <div class="modal-sub">Register a new application with AuraSign authentication</div>
+    <div id="create-app-alert"></div>
+    <div class="form-group"><label>App Name *</label><input type="text" id="ca-name" placeholder="My SaaS App"></div>
+    <div class="form-group"><label>Description</label><textarea id="ca-desc" placeholder="What does this app do?"></textarea></div>
+    <div class="form-group"><label>Domain / URL</label><input type="url" id="ca-domain" placeholder="https://myapp.com"></div>
+    <div class="form-group">
+      <label>App Slug <span style="color:var(--text3);font-size:0.75rem">(auto-generated, used in auth portal URL)</span></label>
+      <input type="text" id="ca-slug" placeholder="my-saas-app">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-group">
+        <label>Require Email Verify</label>
+        <select id="ca-verify"><option value="1">Yes (recommended)</option><option value="0">No</option></select>
+      </div>
+      <div class="form-group">
+        <label>Allow Public Signup</label>
+        <select id="ca-public"><option value="1">Yes</option><option value="0">No (invite only)</option></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Allowed Email Domains <span style="color:var(--text3);font-size:0.75rem">(comma-separated, leave blank for all)</span></label>
+      <input type="text" id="ca-domains" placeholder="company.com, org.com">
+    </div>
+    <div class="form-group">
+      <label>Redirect URIs <span style="color:var(--text3);font-size:0.75rem">(one per line)</span></label>
+      <textarea id="ca-redirects" placeholder="https://myapp.com/auth/callback"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('create-app-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="doCreateApp()" id="ca-btn">Create App</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create Key Modal -->
+<div class="modal-overlay hidden" id="create-key-modal">
+  <div class="modal">
+    <div class="modal-title">Generate API Key</div>
+    <div class="modal-sub">Create a scoped API key for your application</div>
+    <div id="create-key-alert"></div>
+    <div id="new-key-reveal" class="hidden">
+      <div class="key-reveal">
+        <div class="key-reveal-label">⚠ Copy your key now — it won't be shown again</div>
+        <div class="key-value" id="new-key-value"></div>
+      </div>
+      <button class="btn btn-secondary btn-full" onclick="copyKey()">Copy Key</button>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeModal('create-key-modal');loadKeys()">Done</button>
+      </div>
+    </div>
+    <div id="create-key-form">
+      <div class="form-group"><label>App *</label>
+        <select id="ck-app"><option value="">Select app...</option></select>
+      </div>
+      <div class="form-group"><label>Key Name *</label><input type="text" id="ck-name" placeholder="Production Backend"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label>Type</label>
+          <select id="ck-type"><option value="live">Live</option><option value="test">Test</option></select>
+        </div>
+        <div class="form-group"><label>Rate Limit (req/min)</label>
+          <input type="number" id="ck-rate" value="1000" min="1" max="100000">
+        </div>
+      </div>
+      <div class="form-group"><label>Scopes</label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;padding:10px 0">
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.83rem;cursor:pointer;color:var(--text)">
+            <input type="checkbox" value="auth:*" checked> auth:*</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.83rem;cursor:pointer;color:var(--text)">
+            <input type="checkbox" value="users:read"> users:read</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.83rem;cursor:pointer;color:var(--text)">
+            <input type="checkbox" value="users:write"> users:write</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.83rem;cursor:pointer;color:var(--text)">
+            <input type="checkbox" value="keys:manage"> keys:manage</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.83rem;cursor:pointer;color:var(--text)">
+            <input type="checkbox" value="*"> * (full access)</label>
+        </div>
+      </div>
+      <div class="form-group"><label>Expires At <span style="color:var(--text3);font-size:0.75rem">(optional)</span></label>
+        <input type="datetime-local" id="ck-expires">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('create-key-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="doCreateKey()" id="ck-btn">Generate Key</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Grant Plan Modal -->
+<div class="modal-overlay hidden" id="grant-plan-modal">
+  <div class="modal">
+    <div class="modal-title">Grant Premium Plan</div>
+    <div class="modal-sub">Upgrade an app to Pro or Enterprise</div>
+    <div id="grant-plan-alert"></div>
+    <div class="form-group"><label>App *</label>
+      <select id="gp-app"><option value="">Select app...</option></select>
+    </div>
+    <div class="form-group"><label>Plan *</label>
+      <select id="gp-plan">
+        <option value="pro">Pro</option>
+        <option value="enterprise">Enterprise</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Note (internal)</label>
+      <textarea id="gp-note" placeholder="Reason for this grant..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('grant-plan-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="doGrantPlan()" id="gp-btn">Grant Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div class="confirm-overlay hidden" id="confirm-dialog">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirm-title">Are you sure?</div>
+    <div class="confirm-msg" id="confirm-msg">This action cannot be undone.</div>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" onclick="confirmResolve(false)">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok-btn" onclick="confirmResolve(true)">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════════
+const API = '/api/v1';
+let authToken = localStorage.getItem('as_token');
+let refreshToken = localStorage.getItem('as_refresh');
+let currentUser = null;
+let apps = [];
+let currentAppId = null;
+
+// ═══════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════
+async function api(method, path, body, useRefresh) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (authToken && !useRefresh) headers['Authorization'] = `Bearer ${authToken}`;
+
+  const resp = await fetch(`${API}${path}`, {
+    method, headers,
+    body: body ? JSON.stringify(body) : undefined
+  });
+
+  if (resp.status === 401 && !useRefresh && refreshToken) {
+    const ok = await tryRefresh();
+    if (ok) return api(method, path, body);
+  }
+
+  const data = await resp.json();
+  return { ok: resp.ok, status: resp.status, data };
+}
+
+async function tryRefresh() {
+  try {
+    const resp = await fetch(`${API}/platform/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refreshToken })
+    });
+    if (!resp.ok) { doLogout(); return false; }
+    const d = await resp.json();
+    authToken = d.data.access_token;
+    refreshToken = d.data.refresh_token;
+    localStorage.setItem('as_token', authToken);
+    localStorage.setItem('as_refresh', refreshToken);
+    return true;
+  } catch { doLogout(); return false; }
+}
+
+function toast(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function setAlert(id, msg, type = 'error') {
+  const el = document.getElementById(id);
+  if (!msg) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+}
+
+function fmtDate(ts) {
+  if (!ts) return '—';
+  return new Date(ts * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function fmtDateTime(ts) {
+  if (!ts) return '—';
+  return new Date(ts * 1000).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function slugify(str) {
+  return str.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function badge(status) {
+  const map = { active: 'success', suspended: 'danger', pending: 'warning', revoked: 'danger',
+                success: 'success', failure: 'danger', warning: 'warning', starter: 'neutral',
+                pro: '', enterprise: '' };
+  return `<span class="badge badge-${map[status] || 'neutral'}">${status}</span>`;
+}
+
+function planBadge(plan) {
+  return `<span class="app-plan-badge plan-${plan}">${plan}</span>`;
+}
+
+function authSubdomainUrl(slug) {
+  const base = (window.AUTH_SUBDOMAIN_BASE || `auth.${location.hostname.replace('www.', '')}`);
+  return `https://${base}/${slug}`;
+}
+
+// Confirm dialog
+let confirmResolve;
+function confirm(title, msg, okLabel = 'Confirm', danger = true) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent = msg;
+  document.getElementById('confirm-ok-btn').textContent = okLabel;
+  document.getElementById('confirm-ok-btn').className = danger ? 'btn btn-danger' : 'btn btn-primary';
+  document.getElementById('confirm-dialog').classList.remove('hidden');
+  return new Promise(resolve => { confirmResolve = (v) => { document.getElementById('confirm-dialog').classList.add('hidden'); resolve(v); }; });
+}
+
+// Copy text
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => toast('Copied!', 'success'));
+}
+
+// ═══════════════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════════════
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register')));
+  document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('register-form').classList.toggle('hidden', tab !== 'register');
+}
+
+function showForgotPassword() {
+  document.getElementById('auth-tabs').classList.add('hidden');
+  document.getElementById('login-form').classList.add('hidden');
+  document.getElementById('register-form').classList.add('hidden');
+  document.getElementById('forgot-form').classList.remove('hidden');
+}
+
+function showAuthTabs() {
+  document.getElementById('auth-tabs').classList.remove('hidden');
+  document.getElementById('forgot-form').classList.add('hidden');
+  document.getElementById('reset-form').classList.add('hidden');
+  switchAuthTab('login');
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!email || !password) return setAlert('login-alert', 'Please fill in all fields');
+  setAlert('login-alert', '');
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  const { ok, data } = await api('POST', '/platform/auth/login', { email, password });
+  btn.disabled = false; btn.textContent = 'Sign In';
+  if (!ok) return setAlert('login-alert', data.error?.message || 'Login failed');
+  authToken = data.data.access_token;
+  refreshToken = data.data.refresh_token;
+  localStorage.setItem('as_token', authToken);
+  localStorage.setItem('as_refresh', refreshToken);
+  await loadApp(data.data.user);
+}
+
+async function doRegister() {
+  const first = document.getElementById('reg-first').value.trim();
+  const last = document.getElementById('reg-last').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-pass').value;
+  if (!first || !last || !email || !password) return setAlert('register-alert', 'Please fill all fields');
+  const btn = document.getElementById('reg-btn');
+  btn.disabled = true; btn.textContent = 'Creating...';
+  const { ok, data } = await api('POST', '/platform/auth/register', { first_name: first, last_name: last, email, password });
+  btn.disabled = false; btn.textContent = 'Create Account';
+  if (!ok) return setAlert('register-alert', data.error?.message || 'Registration failed');
+  setAlert('register-alert', 'Account created! Please check your email to verify your account.', 'success');
+}
+
+async function doForgot() {
+  const email = document.getElementById('forgot-email').value.trim();
+  if (!email) return setAlert('forgot-alert', 'Please enter your email');
+  const { ok, data } = await api('POST', '/platform/auth/forgot-password', { email });
+  if (ok) setAlert('forgot-alert', data.data?.message || 'Reset link sent if account exists', 'success');
+  else setAlert('forgot-alert', data.error?.message || 'Error');
+}
+
+async function doReset() {
+  const token = new URLSearchParams(location.search).get('token');
+  const password = document.getElementById('reset-pass').value;
+  if (!password) return setAlert('reset-alert', 'Enter your new password');
+  const { ok, data } = await api('POST', '/platform/auth/reset-password', { token, password });
+  if (ok) {
+    setAlert('reset-alert', 'Password reset! Redirecting...', 'success');
+    setTimeout(() => { history.replaceState({}, '', '/'); showAuthTabs(); }, 1500);
+  } else setAlert('reset-alert', data.error?.message || 'Reset failed');
+}
+
+function doLogout() {
+  if (refreshToken) api('POST', '/platform/auth/logout', { refresh_token: refreshToken });
+  authToken = null; refreshToken = null; currentUser = null;
+  localStorage.removeItem('as_token'); localStorage.removeItem('as_refresh');
+  document.getElementById('app-shell').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+async function loadApp(user) {
+  currentUser = user;
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-shell').style.display = 'block';
+  document.getElementById('user-avatar-init').textContent = (user.first_name?.[0] || '?').toUpperCase();
+  document.getElementById('sidebar-user-name').textContent = `${user.first_name} ${user.last_name}`;
+  document.getElementById('sidebar-user-role').textContent = user.role === 'super_admin' ? '✦ Super Admin' : 'Developer';
+  if (user.role === 'super_admin') document.getElementById('admin-nav').classList.remove('hidden');
+
+  // Load settings page fields
+  document.getElementById('set-first').value = user.first_name;
+  document.getElementById('set-last').value = user.last_name;
+  document.getElementById('set-email').value = user.email;
+
+  await loadDashboard();
+}
+
+async function init() {
+  // Check for reset token in URL
+  const params = new URLSearchParams(location.search);
+  if (params.get('token')) {
+    document.getElementById('auth-tabs').classList.add('hidden');
+    document.getElementById('login-form').classList.add('hidden');
+    document.getElementById('reset-form').classList.remove('hidden');
+    return;
+  }
+  if (params.get('verified')) {
+    switchAuthTab('login');
+    setAlert('login-alert', 'Email verified! You can now sign in.', 'success');
+    history.replaceState({}, '', '/');
+    return;
+  }
+
+  if (!authToken && !refreshToken) return;
+
+  // Try to load user
+  if (refreshToken && !authToken) {
+    const ok = await tryRefresh();
+    if (!ok) return;
+  }
+
+  const { ok, data } = await api('GET', '/platform/auth/me');
+  if (ok) await loadApp(data.data);
+  else { localStorage.removeItem('as_token'); localStorage.removeItem('as_refresh'); }
+}
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const el = document.getElementById(`page-${page}`);
+  if (el) el.classList.add('active');
+  document.querySelectorAll(`[data-page="${page}"]`).forEach(n => n.classList.add('active'));
+
+  // Lazy load
+  if (page === 'apps') loadApps();
+  if (page === 'keys') loadKeys();
+  if (page === 'audit') loadAudit();
+  if (page === 'admin-overview') loadAdminStats();
+  if (page === 'admin-apps') loadAdminApps();
+  if (page === 'admin-users') loadAdminUsers();
+  if (page === 'admin-plans') loadPlanGrants();
+  if (page === 'admin-audit') loadAdminAudit();
+}
+
+// ═══════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════
+async function loadDashboard() {
+  const { ok, data } = await api('GET', '/apps');
+  if (!ok) return;
+  apps = data.data.apps || [];
+
+  document.getElementById('ds-apps').textContent = apps.length;
+
+  let totalUsers = 0, totalKeys = 0;
+  apps.forEach(a => { totalUsers += a.user_count || 0; totalKeys += a.key_count || 0; });
+  document.getElementById('ds-users').textContent = totalUsers;
+  document.getElementById('ds-keys').textContent = totalKeys;
+
+  // Recent events
+  let events24 = 0;
+  for (const a of apps.slice(0, 3)) {
+    const r = await api('GET', `/apps/${a.id}/stats`);
+    if (r.ok) events24 += r.data.data.events_30d || 0;
+  }
+  document.getElementById('ds-events').textContent = events24;
+
+  // Recent apps table
+  const tbody = apps.slice(0, 5).map(a => `
+    <tr onclick="openAppDetail('${a.id}')" style="cursor:pointer">
+      <td><div class="app-name" style="font-size:0.875rem">${a.name}</div>
+          <div class="app-slug">${a.slug}</div></td>
+      <td>${planBadge(a.plan)}</td>
+      <td>${a.user_count || 0}</td>
+      <td>${a.key_count || 0}</td>
+      <td><span class="app-status-dot status-${a.status}"></span>${a.status}</td>
+    </tr>`).join('');
+  document.getElementById('dash-recent-apps').innerHTML = apps.length ? `
+    <table><thead><tr><th>App</th><th>Plan</th><th>Users</th><th>Keys</th><th>Status</th></tr></thead>
+    <tbody>${tbody}</tbody></table>` : '<div class="empty-state"><div class="empty-icon">◈</div><div class="empty-title">No apps yet</div><div class="empty-desc">Create your first app to get started</div><button class="btn btn-primary" onclick="openCreateApp()">+ Create App</button></div>';
+}
+
+// ═══════════════════════════════════════════════════════════
+// APPS
+// ═══════════════════════════════════════════════════════════
+async function loadApps() {
+  const grid = document.getElementById('apps-grid');
+  grid.innerHTML = '<div class="loading-center"><div class="spinner"></div></div>';
+  const { ok, data } = await api('GET', '/apps');
+  if (!ok) return;
+  apps = data.data.apps || [];
+
+  if (!apps.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">◈</div>
+      <div class="empty-title">No apps yet</div>
+      <div class="empty-desc">Register your first app to start issuing auth tokens and managing users.</div>
+      <button class="btn btn-primary" onclick="openCreateApp()">+ Create First App</button>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = apps.map(a => `
+    <div class="app-card" onclick="openAppDetail('${a.id}')">
+      <div class="app-card-header">
+        <div class="app-icon">${a.name[0].toUpperCase()}</div>
+        ${planBadge(a.plan)}
+      </div>
+      <div class="app-name">${a.name}</div>
+      <div class="app-slug">auth.aurasign.xyz/${a.slug}</div>
+      <div class="app-desc">${a.description || 'No description'}</div>
+      <div class="app-stats">
+        <div class="app-stat"><strong>${a.user_count || 0}</strong>Users</div>
+        <div class="app-stat"><strong>${a.key_count || 0}</strong>Keys</div>
+        <div class="app-stat"><span class="app-status-dot status-${a.status}"></span>${a.status}</div>
+      </div>
+    </div>`).join('');
+}
+
+// Create App
+function openCreateApp() {
+  document.getElementById('ca-name').value = '';
+  document.getElementById('ca-desc').value = '';
+  document.getElementById('ca-domain').value = '';
+  document.getElementById('ca-slug').value = '';
+  document.getElementById('ca-domains').value = '';
+  document.getElementById('ca-redirects').value = '';
+  setAlert('create-app-alert', '');
+  document.getElementById('create-app-modal').classList.remove('hidden');
+
+  // Auto-generate slug from name
+  document.getElementById('ca-name').addEventListener('input', (e) => {
+    document.getElementById('ca-slug').value = slugify(e.target.value);
+  });
+}
+
+async function doCreateApp() {
+  const name = document.getElementById('ca-name').value.trim();
+  const slug = document.getElementById('ca-slug').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
+  const desc = document.getElementById('ca-desc').value.trim();
+  const domain = document.getElementById('ca-domain').value.trim();
+  const verify = document.getElementById('ca-verify').value === '1';
+  const pub = document.getElementById('ca-public').value === '1';
+  const domainsStr = document.getElementById('ca-domains').value.trim();
+  const redirectsStr = document.getElementById('ca-redirects').value.trim();
+
+  if (!name) return setAlert('create-app-alert', 'App name is required');
+
+  const body = {
+    name, slug,
+    description: desc || undefined,
+    domain: domain || undefined,
+    require_email_verify: verify,
+    allow_public_signup: pub,
+    auth_methods: ['email_password'],
+    allowed_domains: domainsStr ? domainsStr.split(',').map(s => s.trim()).filter(Boolean) : [],
+    redirect_uris: redirectsStr ? redirectsStr.split('\n').map(s => s.trim()).filter(Boolean) : [],
+  };
+
+  const btn = document.getElementById('ca-btn');
+  btn.disabled = true; btn.textContent = 'Creating...';
+  const { ok, data } = await api('POST', '/apps', body);
+  btn.disabled = false; btn.textContent = 'Create App';
+
+  if (!ok) return setAlert('create-app-alert', data.error?.message || 'Failed to create app');
+  closeModal('create-app-modal');
+  toast(`App "${name}" created!`, 'success');
+  await loadApps();
+  await loadDashboard();
+}
+
+// App Detail
+async function openAppDetail(appId) {
+  currentAppId = appId;
+  showPage('app-detail');
+  const container = document.getElementById('app-detail-content');
+  container.innerHTML = '<div class="loading-center"><div class="spinner"></div></div>';
+
+  const { ok, data } = await api('GET', `/apps/${appId}`);
+  if (!ok) return;
+  const app = data.data.app;
+
+  const { data: statsData } = await api('GET', `/apps/${appId}/stats`);
+  const stats = statsData?.data || {};
+
+  const authUrl = `https://auth.aurasign.xyz/${app.slug}`;
+
+  container.innerHTML = `
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:24px">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="page-title">${app.name}</div>
+          ${planBadge(app.plan)}
+          <span class="badge badge-${app.status === 'active' ? 'success' : 'danger'}">${app.status}</span>
+        </div>
+        <div style="color:var(--text2);font-size:0.875rem;margin-top:4px">${app.description || 'No description'}</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary btn-sm" onclick="openEditApp('${app.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteApp('${app.id}','${app.name}')">Delete</button>
+      </div>
+    </div>
+
+    <div class="stats-grid" style="margin-bottom:24px">
+      <div class="stat-card"><div class="stat-label">Users</div><div class="stat-value">${stats.users || 0}</div></div>
+      <div class="stat-card"><div class="stat-label">API Keys</div><div class="stat-value">${stats.active_keys || 0}</div></div>
+      <div class="stat-card"><div class="stat-label">Events (30d)</div><div class="stat-value">${stats.events_30d || 0}</div></div>
+      <div class="stat-card"><div class="stat-label">Total Events</div><div class="stat-value">${stats.total_events || 0}</div></div>
+    </div>
+
+    <div class="tab-bar" id="app-tab-bar">
+      <div class="tab active" onclick="appTab('auth-portal')">Auth Portal</div>
+      <div class="tab" onclick="appTab('api-keys')">API Keys</div>
+      <div class="tab" onclick="appTab('users')">Users</div>
+      <div class="tab" onclick="appTab('settings')">Settings</div>
+      <div class="tab" onclick="appTab('admins')">Admins</div>
+    </div>
+
+    <!-- Auth Portal tab -->
+    <div id="app-tab-auth-portal">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px">Hosted Auth Portal</div>
+        <div class="portal-info">
+          <span>🔗</span>
+          <div>Your app's hosted login page: <a class="portal-url" href="${authUrl}" target="_blank">${authUrl}</a></div>
+        </div>
+        <p style="color:var(--text2);font-size:0.875rem;margin-bottom:16px">
+          Users can sign up and sign in via this subdomain URL. Embed or redirect to it from your app.
+        </p>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyText('${authUrl}')">Copy</button>
+          ${authUrl}
+        </div>
+        <div style="margin-top:20px">
+          <div class="card-title" style="margin-bottom:12px">Embed Widget</div>
+          <p style="color:var(--text2);font-size:0.875rem;margin-bottom:12px">Add this iframe to your site for an embedded auth experience:</p>
+          <div class="code-block" style="font-size:0.78rem">
+            <button class="copy-btn" onclick="copyText('&lt;iframe src=&quot;${authUrl}&quot; width=&quot;100%&quot; height=&quot;600&quot; frameborder=&quot;0&quot;&gt;&lt;/iframe&gt;')">Copy</button>
+            &lt;iframe src="${authUrl}" width="100%" height="600" frameborder="0"&gt;&lt;/iframe&gt;
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">Quick Integration</div>
+        <div class="tab-bar">
+          <div class="tab active" onclick="codeTab(this,'code-js')">JavaScript</div>
+          <div class="tab" onclick="codeTab(this,'code-curl')">cURL</div>
+        </div>
+        <div id="code-js">
+          <div class="code-block" style="font-size:0.78rem"><button class="copy-btn" onclick="copyText(document.getElementById('code-js-text').textContent)">Copy</button><pre id="code-js-text">// Login user via your API key
+const res = await fetch('https://aurasign.xyz/api/v1/auth/login', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-API-Key': 'as_live_YOUR_KEY_HERE'
+  },
+  body: JSON.stringify({ email: 'user@email.com', password: 'password' })
+});
+const { data } = await res.json();
+// data.access_token = use this as Bearer token</pre></div>
+        </div>
+        <div id="code-curl" class="hidden">
+          <div class="code-block" style="font-size:0.78rem"><button class="copy-btn" onclick="copyText(document.getElementById('code-curl-text').textContent)">Copy</button><pre id="code-curl-text">curl -X POST https://aurasign.xyz/api/v1/auth/login \\
+  -H "Content-Type: application/json" \\
+  -H "X-API-Key: as_live_YOUR_KEY_HERE" \\
+  -d '{"email":"user@email.com","password":"password"}'</pre></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Keys tab -->
+    <div id="app-tab-api-keys" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">API Keys</div>
+          <button class="btn btn-primary btn-sm" onclick="openCreateKey('${app.id}')">+ Generate Key</button>
+        </div>
+        <div id="app-keys-content"><div class="loading-center"><div class="spinner"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Users tab -->
+    <div id="app-tab-users" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">App Users</div>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="user-search" placeholder="Search..." style="width:200px" onkeyup="searchUsers()">
+          </div>
+        </div>
+        <div id="app-users-content"><div class="loading-center"><div class="spinner"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Settings tab -->
+    <div id="app-tab-settings" class="hidden">
+      <div class="card" style="max-width:580px">
+        <div class="card-title" style="margin-bottom:20px">App Settings</div>
+        <div class="form-group"><label>App Name</label><input type="text" id="edit-name" value="${app.name}"></div>
+        <div class="form-group"><label>Description</label><textarea id="edit-desc">${app.description || ''}</textarea></div>
+        <div class="form-group"><label>Domain</label><input type="url" id="edit-domain" value="${app.domain || ''}"></div>
+        <div class="form-group"><label>Webhook URL</label><input type="url" id="edit-webhook" value="${app.webhook_url || ''}" placeholder="https://yourapp.com/webhooks/auth"></div>
+        <div class="settings-label" style="margin-top:20px">Auth Settings</div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-title">Require Email Verification</div>
+            <div class="toggle-desc">New users must verify email before logging in</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="edit-verify" ${app.require_email_verify ? 'checked' : ''}><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-title">Allow Public Signup</div>
+            <div class="toggle-desc">Anyone can create an account via the auth portal</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="edit-public" ${app.allow_public_signup ? 'checked' : ''}><span class="toggle-slider"></span></label>
+        </div>
+        <div class="form-group" style="margin-top:16px"><label>Allowed Email Domains</label><input type="text" id="edit-domains" value="${(app.allowed_domains || []).join(', ')}"></div>
+        <button class="btn btn-primary" style="margin-top:8px" onclick="saveAppSettings('${app.id}')">Save Settings</button>
+      </div>
+    </div>
+
+    <!-- Admins tab -->
+    <div id="app-tab-admins" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">App Admins</div>
+          <button class="btn btn-primary btn-sm" onclick="inviteAdmin('${app.id}')">+ Invite Admin</button>
+        </div>
+        <div id="app-admins-content"><div class="loading-center"><div class="spinner"></div></div></div>
+      </div>
+    </div>
+  `;
+
+  loadAppKeys(app.id);
+  loadAppUsers(app.id);
+  loadAppAdmins(app.id);
+}
+
+function appTab(name) {
+  document.querySelectorAll('#app-tab-bar .tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  ['auth-portal','api-keys','users','settings','admins'].forEach(t => {
+    const el = document.getElementById(`app-tab-${t}`);
+    if (el) el.classList.toggle('hidden', t !== name);
+  });
+}
+
+function codeTab(el, id) {
+  el.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['code-js','code-curl'].forEach(t => {
+    document.getElementById(t)?.classList.toggle('hidden', t !== id);
+  });
+}
+
+async function loadAppKeys(appId) {
+  const { ok, data } = await api('GET', `/keys?app_id=${appId}`);
+  const container = document.getElementById('app-keys-content');
+  if (!ok || !data.data.keys.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">⬡</div><div class="empty-title">No API keys yet</div><button class="btn btn-primary btn-sm" onclick="openCreateKey(\'' + appId + '\')">+ Generate Key</button></div>';
+    return;
+  }
+  container.innerHTML = `<table><thead><tr><th>Name</th><th>Type</th><th>Preview</th><th>Scopes</th><th>Requests</th><th>Status</th><th></th></tr></thead>
+  <tbody>${data.data.keys.map(k => `
+    <tr>
+      <td>${k.name}</td>
+      <td>${badge(k.type)}</td>
+      <td class="mono">${k.key_preview}</td>
+      <td><div style="display:flex;gap:4px;flex-wrap:wrap">${(JSON.parse(k.scopes||'[]')).map(s=>`<span class="badge badge-neutral">${s}</span>`).join('')}</div></td>
+      <td>${k.request_count?.toLocaleString() || 0}</td>
+      <td>${badge(k.status)}</td>
+      <td>
+        <button class="btn btn-secondary btn-sm" onclick="rotateKey('${k.id}')">Rotate</button>
+        <button class="btn btn-danger btn-sm" onclick="revokeKey('${k.id}')">Revoke</button>
+      </td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+async function loadAppUsers(appId) {
+  const { ok, data } = await api('GET', `/apps/${appId}`);
+  const app = data?.data?.app;
+  const container = document.getElementById('app-users-content');
+  if (!container) return;
+
+  // Need API key to query users - show instructions if no keys
+  const { data: keysData } = await api('GET', `/keys?app_id=${appId}`);
+  const activeKey = keysData?.data?.keys?.find(k => k.status === 'active' && JSON.parse(k.scopes||'[]').some(s => s === '*' || s === 'users:read' || s.startsWith('users')));
+
+  if (!activeKey) {
+    container.innerHTML = '<div class="alert alert-info">Generate an API key with <strong>users:read</strong> scope to view and manage users here.</div>';
+    return;
+  }
+
+  // Fetch users via the API key
+  try {
+    const resp = await fetch(`${API}/users?limit=50`, {
+      headers: { 'X-API-Key': activeKey.key_preview.replace('…','') } // We can only show preview - use admin endpoint
+    });
+  } catch {}
+
+  // Since we only have key preview (not full key), load via admin route if super_admin
+  container.innerHTML = `<div class="alert alert-info">
+    User management available via API using your app's API key.<br>
+    <strong>GET /api/v1/users</strong> — with <span class="mono">X-API-Key: ${activeKey.key_preview}</span>
+  </div>
+  <div style="margin-top:12px">
+    <a href="https://aurasign.xyz/api/v1" target="_blank" class="btn btn-secondary btn-sm">View API Docs</a>
+  </div>`;
+}
+
+async function searchUsers() {
+  // TODO: implement search with full key
+}
+
+async function loadAppAdmins(appId) {
+  const { ok, data } = await api('GET', `/admin/apps/${appId}/admins`);
+  const container = document.getElementById('app-admins-content');
+  if (!container) return;
+  if (!ok || !data.data.admins.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">◉</div><div class="empty-title">No admins granted</div><div class="empty-desc">Invite team members to manage this app</div></div>';
+    return;
+  }
+  container.innerHTML = `<table><thead><tr><th>User</th><th>Role</th><th>Granted</th><th></th></tr></thead>
+  <tbody>${data.data.admins.map(a => `
+    <tr><td>${a.first_name} ${a.last_name}<br><span style="color:var(--text3);font-size:0.78rem">${a.email}</span></td>
+    <td>${badge(a.role)}</td>
+    <td>${fmtDate(a.created_at)}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="revokeAdmin('${appId}','${a.user_id}')">Revoke</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+async function inviteAdmin(appId) {
+  const email = window.prompt('Enter admin email address:');
+  if (!email) return;
+  const role = window.prompt('Role (app_admin, viewer, billing):', 'app_admin');
+  const { ok, data } = await api('POST', `/admin/apps/${appId}/admins`, { email, role: role || 'app_admin' });
+  if (ok) { toast('Admin invited!', 'success'); loadAppAdmins(appId); }
+  else toast(data.error?.message || 'Failed', 'error');
+}
+
+async function revokeAdmin(appId, userId) {
+  const confirmed = await confirm('Revoke Admin Access', 'This will remove their admin access immediately.');
+  if (!confirmed) return;
+  const { ok } = await api('DELETE', `/admin/apps/${appId}/admins/${userId}`);
+  if (ok) { toast('Admin access revoked', 'success'); loadAppAdmins(appId); }
+}
+
+async function saveAppSettings(appId) {
+  const body = {
+    name: document.getElementById('edit-name').value.trim(),
+    description: document.getElementById('edit-desc').value.trim(),
+    domain: document.getElementById('edit-domain').value.trim() || undefined,
+    webhook_url: document.getElementById('edit-webhook').value.trim() || undefined,
+    require_email_verify: document.getElementById('edit-verify').checked,
+    allow_public_signup: document.getElementById('edit-public').checked,
+    allowed_domains: document.getElementById('edit-domains').value.split(',').map(s=>s.trim()).filter(Boolean),
+  };
+  const { ok, data } = await api('PATCH', `/apps/${appId}`, body);
+  if (ok) toast('Settings saved!', 'success');
+  else toast(data.error?.message || 'Save failed', 'error');
+}
+
+async function deleteApp(appId, name) {
+  const confirmed = await confirm(`Delete "${name}"`, 'This will permanently delete the app and all its data. This cannot be undone.', 'Delete App');
+  if (!confirmed) return;
+  const { ok } = await api('DELETE', `/apps/${appId}`);
+  if (ok) { toast('App deleted', 'success'); showPage('apps'); }
+}
+
+async function openEditApp(appId) {
+  appTab('settings');
+  document.querySelectorAll('#app-tab-bar .tab')[3].click();
+}
+
+// ═══════════════════════════════════════════════════════════
+// KEYS
+// ═══════════════════════════════════════════════════════════
+async function loadKeys() {
+  const { ok, data } = await api('GET', '/keys');
+  const tbody = document.getElementById('keys-tbody');
+  if (!ok) { tbody.innerHTML = '<tr><td colspan="8">Failed to load</td></tr>'; return; }
+  const keys = data.data.keys || [];
+  if (!keys.length) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">⬡</div><div class="empty-title">No API keys yet</div></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = keys.map(k => `
+    <tr>
+      <td><div style="font-weight:600">${k.name}</div></td>
+      <td><div style="font-size:0.83rem">${k.app_name}</div></td>
+      <td>${badge(k.type)}</td>
+      <td class="mono">${k.key_preview}</td>
+      <td><div style="display:flex;gap:4px;flex-wrap:wrap">${(JSON.parse(k.scopes||'[]')).map(s=>`<span class="badge badge-neutral">${s}</span>`).join('')}</div></td>
+      <td>${fmtDateTime(k.last_used)}</td>
+      <td>${badge(k.status)}</td>
+      <td>
+        <button class="btn btn-secondary btn-sm" onclick="rotateKey('${k.id}')">Rotate</button>
+        <button class="btn btn-danger btn-sm" onclick="revokeKey('${k.id}')">Revoke</button>
+      </td>
+    </tr>`).join('');
+}
+
+function openCreateKey(presetAppId) {
+  document.getElementById('new-key-reveal').classList.add('hidden');
+  document.getElementById('create-key-form').classList.remove('hidden');
+  setAlert('create-key-alert', '');
+  document.getElementById('create-key-modal').classList.remove('hidden');
+
+  // Populate app dropdown
+  const sel = document.getElementById('ck-app');
+  sel.innerHTML = '<option value="">Select app...</option>' + apps.map(a => `<option value="${a.id}" ${a.id === presetAppId ? 'selected' : ''}>${a.name}</option>`).join('');
+}
+
+async function doCreateKey() {
+  const app_id = document.getElementById('ck-app').value;
+  const name = document.getElementById('ck-name').value.trim();
+  if (!app_id) return setAlert('create-key-alert', 'Select an app');
+  if (!name) return setAlert('create-key-alert', 'Key name required');
+
+  const scopes = [...document.querySelectorAll('#create-key-modal input[type=checkbox]:checked')].map(c => c.value);
+  if (!scopes.length) return setAlert('create-key-alert', 'Select at least one scope');
+
+  const expires = document.getElementById('ck-expires').value;
+
+  const btn = document.getElementById('ck-btn');
+  btn.disabled = true; btn.textContent = 'Generating...';
+  const { ok, data } = await api('POST', '/keys', {
+    app_id, name,
+    type: document.getElementById('ck-type').value,
+    scopes,
+    rate_limit: parseInt(document.getElementById('ck-rate').value) || 1000,
+    expires_at: expires || undefined,
+  });
+  btn.disabled = false; btn.textContent = 'Generate Key';
+
+  if (!ok) return setAlert('create-key-alert', data.error?.message || 'Failed');
+
+  // Show reveal
+  document.getElementById('create-key-form').classList.add('hidden');
+  document.getElementById('new-key-value').textContent = data.data.key.key;
+  document.getElementById('new-key-reveal').classList.remove('hidden');
+}
+
+function copyKey() {
+  copyText(document.getElementById('new-key-value').textContent);
+  toast('API key copied!', 'success');
+}
+
+async function rotateKey(keyId) {
+  const confirmed = await confirm('Rotate API Key', 'The old key will immediately stop working. Make sure to update your app with the new key.');
+  if (!confirmed) return;
+
+  // Reuse create key modal for reveal
+  const { ok, data } = await api('POST', `/keys/${keyId}/rotate`);
+  if (!ok) { toast('Rotation failed', 'error'); return; }
+
+  // Show the new key in an alert
+  const newKey = data.data.key;
+  document.getElementById('create-key-modal').classList.remove('hidden');
+  document.getElementById('create-key-form').classList.add('hidden');
+  document.getElementById('new-key-value').textContent = newKey;
+  document.getElementById('new-key-reveal').classList.remove('hidden');
+  document.getElementById('modal-title')?.textContent && (document.getElementById('modal-title').textContent = 'New Key Generated');
+  toast('Key rotated — copy the new key now!', 'success');
+  loadKeys();
+}
+
+async function revokeKey(keyId) {
+  const confirmed = await confirm('Revoke API Key', 'This will permanently revoke this key. All requests using it will fail immediately.');
+  if (!confirmed) return;
+  const { ok } = await api('DELETE', `/keys/${keyId}`);
+  if (ok) { toast('Key revoked', 'success'); loadKeys(); if (currentAppId) loadAppKeys(currentAppId); }
+}
+
+// ═══════════════════════════════════════════════════════════
+// AUDIT
+// ═══════════════════════════════════════════════════════════
+async function loadAudit() {
+  const tbody = document.getElementById('audit-tbody');
+  // Load per-app events
+  const { ok: appsOk, data: appsData } = await api('GET', '/apps');
+  if (!appsOk) return;
+  const allApps = appsData.data.apps || [];
+
+  let allEvents = [];
+  for (const a of allApps.slice(0, 5)) {
+    const { ok, data } = await api('GET', `/apps/${a.id}/stats`);
+    if (ok) allEvents.push(...(data.data.recent_events || []).map(e => ({ ...e, app_name: a.name })));
+  }
+  allEvents.sort((a, b) => b.created_at - a.created_at);
+
+  if (!allEvents.length) {
+    tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state">No auth events yet</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = allEvents.map(e => `
+    <tr><td><span class="mono" style="font-size:0.78rem">${e.event_type}</span></td>
+    <td>${e.app_name || '—'}</td>
+    <td>${e.ip_address || '—'}</td>
+    <td>${badge(e.status || 'success')}</td>
+    <td>${fmtDateTime(e.created_at)}</td></tr>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════════
+async function saveProfile() {
+  const first = document.getElementById('set-first').value.trim();
+  const last = document.getElementById('set-last').value.trim();
+  const { ok, data } = await api('PATCH', '/platform/auth/me', { first_name: first, last_name: last });
+  if (ok) {
+    toast('Profile saved!', 'success');
+    document.getElementById('sidebar-user-name').textContent = `${first} ${last}`;
+    document.getElementById('user-avatar-init').textContent = first[0]?.toUpperCase() || '?';
+  } else toast(data.error?.message || 'Save failed', 'error');
+}
+
+async function changePassword() {
+  const cur = document.getElementById('set-cur-pass').value;
+  const newp = document.getElementById('set-new-pass').value;
+  if (!cur || !newp) return toast('Fill in both fields', 'error');
+  const { ok, data } = await api('POST', '/platform/auth/change-password', { current_password: cur, new_password: newp });
+  if (ok) { toast('Password changed!', 'success'); document.getElementById('set-cur-pass').value = ''; document.getElementById('set-new-pass').value = ''; }
+  else toast(data.error?.message || 'Failed', 'error');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SUPER ADMIN
+// ═══════════════════════════════════════════════════════════
+async function loadAdminStats() {
+  const { ok, data } = await api('GET', '/admin/platform/stats');
+  if (!ok) return;
+  const s = data.data;
+  document.getElementById('as-platform').textContent = s.platform_users;
+  document.getElementById('as-apps').textContent = s.apps;
+  document.getElementById('as-appusers').textContent = s.app_users;
+  document.getElementById('as-keys').textContent = s.active_api_keys;
+  document.getElementById('as-events24').textContent = s.events_24h;
+  document.getElementById('as-pro').textContent = (s.pro_apps || 0) + (s.enterprise_apps || 0);
+}
+
+async function loadAdminApps() {
+  const { ok, data } = await api('GET', '/admin/platform/apps');
+  const tbody = document.getElementById('admin-apps-tbody');
+  if (!ok) return;
+  tbody.innerHTML = data.data.apps.map(a => `
+    <tr>
+      <td><div style="font-weight:600">${a.name}</div><div class="app-slug">${a.slug}</div></td>
+      <td>${a.owner_email}</td>
+      <td>${planBadge(a.plan)}</td>
+      <td>${a.user_count || 0}</td>
+      <td>${a.event_count || 0}</td>
+      <td>${badge(a.status)}</td>
+      <td>
+        ${a.status === 'active'
+          ? `<button class="btn btn-danger btn-sm" onclick="adminSetAppStatus('${a.id}','suspended')">Suspend</button>`
+          : `<button class="btn btn-success btn-sm" onclick="adminSetAppStatus('${a.id}','active')">Unsuspend</button>`}
+        <button class="btn btn-secondary btn-sm" onclick="openGrantPlanFor('${a.id}','${a.name}')">Plan</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function adminSetAppStatus(appId, status) {
+  const { ok } = await api('PATCH', `/admin/platform/apps/${appId}`, { status });
+  if (ok) { toast(`App ${status}`, 'success'); loadAdminApps(); }
+}
+
+async function loadAdminUsers() {
+  const { ok, data } = await api('GET', '/admin/platform/users');
+  const tbody = document.getElementById('admin-users-tbody');
+  if (!ok) return;
+  tbody.innerHTML = data.data.users.map(u => `
+    <tr>
+      <td>${u.first_name} ${u.last_name}<br><span style="color:var(--text3);font-size:0.78rem">${u.email}</span></td>
+      <td>${badge(u.role)}</td>
+      <td>${u.app_count}</td>
+      <td>${u.is_verified ? '<span class="badge badge-success">Yes</span>' : '<span class="badge badge-warning">No</span>'}</td>
+      <td>${fmtDate(u.created_at)}</td>
+    </tr>`).join('');
+}
+
+async function loadPlanGrants() {
+  const { ok, data } = await api('GET', '/admin/platform/plans/grants');
+  const tbody = document.getElementById('plan-grants-tbody');
+  if (!ok || !data.data.grants.length) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">⬡</div><div class="empty-title">No plan grants yet</div></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.data.grants.map(g => `
+    <tr>
+      <td><strong>${g.app_name}</strong><br><span class="app-slug">${g.slug}</span></td>
+      <td>${planBadge(g.plan)}</td>
+      <td>${g.granted_by_email}</td>
+      <td>${g.note || '—'}</td>
+      <td>${fmtDate(g.created_at)}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="revokePlan('${g.app_id}','${g.app_name}')">Revoke</button></td>
+    </tr>`).join('');
+}
+
+async function loadAdminAudit() {
+  const { ok, data } = await api('GET', '/admin/platform/audit-log?limit=100');
+  const tbody = document.getElementById('admin-audit-tbody');
+  if (!ok) return;
+  tbody.innerHTML = data.data.events.map(e => `
+    <tr>
+      <td class="mono" style="font-size:0.78rem">${e.event_type}</td>
+      <td>${e.app_name || '—'}</td>
+      <td>${e.user_id ? e.user_id.slice(0,8)+'...' : '—'}</td>
+      <td>${e.ip_address || '—'}</td>
+      <td>${badge(e.status)}</td>
+      <td>${fmtDateTime(e.created_at)}</td>
+    </tr>`).join('');
+}
+
+function openGrantPlan() {
+  setAlert('grant-plan-alert', '');
+  document.getElementById('grant-plan-modal').classList.remove('hidden');
+  // Populate all apps
+  api('GET', '/admin/platform/apps').then(({ ok, data }) => {
+    if (!ok) return;
+    const sel = document.getElementById('gp-app');
+    sel.innerHTML = '<option value="">Select app...</option>' + data.data.apps.map(a => `<option value="${a.id}">${a.name} (${a.owner_email})</option>`).join('');
+  });
+}
+
+function openGrantPlanFor(appId, appName) {
+  openGrantPlan();
+  setTimeout(() => {
+    const sel = document.getElementById('gp-app');
+    for (let i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === appId) { sel.selectedIndex = i; break; }
+    }
+  }, 300);
+}
+
+async function doGrantPlan() {
+  const app_id = document.getElementById('gp-app').value;
+  const plan = document.getElementById('gp-plan').value;
+  const note = document.getElementById('gp-note').value.trim();
+  if (!app_id) return setAlert('grant-plan-alert', 'Select an app');
+
+  const btn = document.getElementById('gp-btn');
+  btn.disabled = true; btn.textContent = 'Granting...';
+  const { ok, data } = await api('POST', '/admin/platform/plans/grant', { app_id, plan, note: note || undefined });
+  btn.disabled = false; btn.textContent = 'Grant Plan';
+
+  if (!ok) return setAlert('grant-plan-alert', data.error?.message || 'Failed');
+  closeModal('grant-plan-modal');
+  toast(`${plan} plan granted!`, 'success');
+  loadPlanGrants();
+  loadAdminApps();
+}
+
+async function revokePlan(appId, appName) {
+  const confirmed = await confirm(`Revoke Plan from "${appName}"`, 'This will revert the app to the Starter plan.');
+  if (!confirmed) return;
+  const { ok } = await api('DELETE', `/admin/platform/plans/grant/${appId}`);
+  if (ok) { toast('Plan revoked', 'success'); loadPlanGrants(); loadAdminApps(); }
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════════════════════
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', (e) => { if (e.target === el) el.classList.add('hidden'); });
+});
+
+// ═══════════════════════════════════════════════════════════
+// KEYBOARD
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(m => m.classList.add('hidden'));
+  if (e.key === 'Enter' && document.getElementById('login-email') === document.activeElement) doLogin();
+  if (e.key === 'Enter' && document.getElementById('login-password') === document.activeElement) doLogin();
+});
+
+// ═══════════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
